@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Path Profiler for C/C++ Programs</title>
+<style>
+@page { size: A4; margin: 20mm 19mm; }
+body { font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: #1c1c1c; margin: 0; }
+h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 4pt; }
+h2 { font-size: 14pt; margin: 20pt 0 5pt; break-after: avoid; }
+h3 { font-size: 11pt; margin: 13pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 7pt; } ul, ol { margin: 0 0 7pt; padding-left: 17pt; }
+.meta { color: #444; border-bottom: 1px solid #bbb; padding-bottom: 9pt; margin-bottom: 12pt; }
+pre { font: 8pt/1.4 Consolas, monospace; background: #f5f5f3; border: 1px solid #ddd; padding: 7pt 9pt; margin: 4pt 0 9pt; break-inside: avoid; white-space: pre; }
+code { font: 9.3pt Consolas, monospace; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; break-inside: avoid; font-size: 9.5pt; }
+th, td { border-bottom: 1px solid #d5d5d5; padding: 3.5pt 6pt; text-align: left; vertical-align: top; }
+th { border-bottom: 1.5px solid #555; } .n td:not(:first-child), .n th:not(:first-child) { text-align: right; }
+figure { margin: 6pt 0 10pt; break-inside: avoid; } figcaption, .cap { font-size: 9pt; color: #444; }
+svg { display: block; margin: 0 auto 4pt; }
+</style></head><body>
+
+<h1>Path Profiler for C/C++ Programs</h1>
+<div class="meta">{{AUTHORS}}<br>Code and scripts: {{REPO}}</div>
+
+<h2>1. Goal</h2>
+<p>The task was to measure the performance of a C/C++ program made of functions that call each other. We wrote instrumentation code that is added inside those functions. When the program ends, it saves two text files:</p>
+<ul>
+<li><b>Path profile</b> (<code>path_profile.txt</code>): how often each chain of calls ran, such as <code>main calls f1 calls square</code>, and how long it took.</li>
+<li><b>Event log</b> (<code>event_log.txt</code>): every function start and end in order, with its time and which function called it.</li>
+</ul>
+<p>As the assignment allows, recursive functions and object-oriented code are not covered.</p>
+
+<h2>2. How it works</h2>
+<h3>Adding the instrumentation</h3>
+<p>In C++, one line at the top of a function is enough. It creates a small object whose constructor records the start. Its destructor runs whenever the function returns, and records the end.</p>
+<pre>int square(int x)
+{
+    PROFILE_FUNCTION();
+    return x * x;
+}</pre>
+<p>C has no destructors, so a C function uses <code>PROF_ENTER();</code> at the top and <code>PROF_EXIT();</code> before each <code>return</code>. If a <code>PROF_EXIT</code> is forgotten, the profiler prints a warning naming the function.</p>
+
+<h3>Counting paths</h3>
+<p>The course example counts paths by hand: each function adds a fixed number to a variable <code>r</code>, which then selects a counter. Those numbers must be chosen again whenever the program changes. We build a <b>calling context tree</b> while the program runs instead. Each node is one distinct path, and a pointer marks the function that is running now.</p>
+<ol>
+<li>On start, move to the child node with this function's name, creating it the first time. Add one to its count and read the clock.</li>
+<li>On end, read the clock, add the elapsed time to the node, and move back to its parent.</li>
+</ol>
+<p>Because the tree keeps the whole chain, <code>square</code> called from <code>main</code> and <code>square</code> called from <code>f1</code> are separate entries.</p>
+
+<h3>Inclusive and exclusive time</h3>
+<p><b>Inclusive</b> time is the time from a function's start to its end. <b>Exclusive</b> time is the inclusive time minus the time spent in the instrumented functions it called.</p>
+
+<h2>3. Running example</h2>
+<p>The program is the one from the course sheet, completed so that it compiles. <code>main</code> calls <code>square</code>, <code>cube</code>, <code>f1</code> and <code>f2</code>, and both <code>f1</code> and <code>f2</code> call <code>square</code> and <code>cube</code>. The input file holds the loop limits from the sheet: <code>99 49 49 6</code>.</p>
+
+<figure>
+<svg width="620" height="170" viewBox="0 0 620 170" font-family="Segoe UI, Arial" font-size="12" text-anchor="middle">
+<path d="M310 32L60 70" stroke="#777"/>
+<path d="M310 32L170 70" stroke="#777"/>
+<path d="M310 32L310 70" stroke="#777"/>
+<path d="M310 32L520 70" stroke="#777"/>
+<path d="M310 98L255 136" stroke="#777"/>
+<path d="M310 98L365 136" stroke="#777"/>
+<path d="M520 98L465 136" stroke="#777"/>
+<path d="M520 98L570 136" stroke="#777"/>
+<rect x="264" y="4" width="92" height="28" fill="#eef3f8" stroke="#44688a"/><text x="310" y="22">main: 1</text>
+<rect x="14" y="70" width="92" height="28" fill="#eef3f8" stroke="#44688a"/><text x="60" y="88">square: 148</text>
+<rect x="124" y="70" width="92" height="28" fill="#eef3f8" stroke="#44688a"/><text x="170" y="88">cube: 99</text>
+<rect x="264" y="70" width="92" height="28" fill="#eef3f8" stroke="#44688a"/><text x="310" y="88">f1: 49</text>
+<rect x="474" y="70" width="92" height="28" fill="#eef3f8" stroke="#44688a"/><text x="520" y="88">f2: 43</text>
+<rect x="209" y="136" width="92" height="28" fill="#eef3f8" stroke="#44688a"/><text x="255" y="154">square: 245</text>
+<rect x="319" y="136" width="92" height="28" fill="#eef3f8" stroke="#44688a"/><text x="365" y="154">cube: 245</text>
+<rect x="419" y="136" width="92" height="28" fill="#eef3f8" stroke="#44688a"/><text x="465" y="154">square: 215</text>
+<rect x="524" y="136" width="92" height="28" fill="#eef3f8" stroke="#44688a"/><text x="570" y="154">cube: 430</text>
+</svg>
+<figcaption>Calling context tree of the example, with the number of calls on each path.</figcaption></figure>
+
+<h3>Path profile (from path_profile.txt)</h3>
+<pre>{{PATHS}}</pre>
+<p>Times are in microseconds. The exclusive time of <code>main</code> is the largest because it reads the input file and prints the results.</p>
+
+<h3>Who called whom (from path_profile.txt)</h3>
+<pre>{{EDGES}}</pre>
+
+<h3>Event log (first events of event_log.txt)</h3>
+<pre>{{EVENTS}}</pre>
+<p>The complete log has {{EVENT_COUNT}} events. The timer advances in steps of about 0.1 microseconds, so a single very short call can appear to start and end at the same moment.</p>
+
+<h2>4. Checking the results</h2>
+<p>The script <code>check_results.ps1</code> compares the profiler's counts with numbers obtained another way. For this example, those are the counts in the course sheet:</p>
+{{COMPARE}}
+<p>The sheet's caller/callee table also lists <code>main</code> &rarr; <code>f1</code> as 245 and <code>main</code> &rarr; <code>f2</code> as 215 and 430. Those are the numbers of calls made <i>through</i> <code>f1</code> and <code>f2</code>. The functions themselves are called 49 and 43 times, which is what our table reports.</p>
+<p>We also tested two plain C programs:</p>
+<ul>
+<li><b>statistics.c</b> computes a mean and standard deviation. <code>mean</code> is reached both from <code>main</code> and from <code>variance</code>, and the profile keeps the two apart.</li>
+<li><b>sort_search.c</b> runs a bubble sort and binary searches. The script works out the expected number of swaps and comparisons from the input file.</li>
+</ul>
+<p>For all three programs, the script also replays the event log to confirm that every start has a matching end and the correct caller. Result: {{CHECKS}}.</p>
+
+<h2>5. Performance evaluation</h2>
+<p>Instrumentation slows a program down, so we measured by how much. One function is called many times with a fixed amount of work, in three builds: no profiler, path profile only, and path profile with event log. Each value is the median of 11 runs. Writing the files at the end is not included.</p>
+{{BENCH}}
+<p class="cap">Average time per call in nanoseconds. Work is the number of loop iterations in each call. Measured on {{MACHINE}}, Visual Studio C++ compiler with /O2.</p>
+<ul>
+<li>The profiler adds roughly 30&ndash;40 ns per call for the path profile. With the event log it adds roughly 55&ndash;80 ns, varying from one benchmark session to another.</li>
+<li>This cost does not depend on how long the function runs. It dominates for an empty function, but is only about 3&ndash;5% when a call takes 1.7 microseconds.</li>
+<li>At 10,000 iterations the cost is smaller than the normal variation between runs, so differences in that row, including negative ones, are noise.</li>
+</ul>
+
+<h2>6. Limits</h2>
+<ul>
+<li>Times for very short functions such as <code>square</code> are strongly affected by the timer and the profiler itself. Their call counts are exact.</li>
+<li>Part of the profiler's own cost is included in the time of the calling function.</li>
+<li>The instrumentation lines are added by hand. Functions without them do not appear, and their time counts towards their caller.</li>
+<li>Only single-threaded programs are supported.</li>
+</ul>
+
+<h2>7. Replicating this work</h2>
+<p>On Windows with the Visual Studio C++ tools, run this in the repository folder:</p>
+<pre>powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1</pre>
+<p>It generates the inputs, builds the programs, runs them, checks the counts and repeats the benchmark. The README describes each script.</p>
+</body></html>

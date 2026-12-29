@@ -1,0 +1,46 @@
+PATH PROFILE (times in microseconds)
+
+  id      calls      inclusive      exclusive  path
+   0          1          476.0          397.6  main
+   1        148            3.0            3.0  main calls square
+   2         99            2.9            2.9  main calls cube
+   3         49           37.3           14.8  main calls f1
+   4        245            4.3            4.3  main calls f1 calls square
+   5        245           18.2           18.2  main calls f1 calls cube
+   6         43           35.2           21.5  main calls f2
+   7        215            4.7            4.7  main calls f2 calls square
+   8        430            9.0            9.0  main calls f2 calls cube
+
+CALLER -> CALLEE
+
+caller               callee                    calls
+(system)             main                          1
+main                 square                      148
+main                 cube                         99
+main                 f1                           49
+f1                   square                      245
+f1                   cube                        245
+main                 f2                           43
+f2                   square                      215
+f2                   cube                        430
+
+FUNCTION TOTALS (times in microseconds)
+
+function                  calls      inclusive      exclusive
+main                          1          476.0          397.6
+square                      608           12.0           12.0
+cube                        774           30.1           30.1
+f1                           49           37.3           14.8
+f2                           43           35.2           21.5
+
+CALLING CONTEXT TREE
+
+main  [calls 1, inclusive 476.0 us, exclusive 397.6 us]
+    square  [calls 148, inclusive 3.0 us, exclusive 3.0 us]
+    cube  [calls 99, inclusive 2.9 us, exclusive 2.9 us]
+    f1  [calls 49, inclusive 37.3 us, exclusive 14.8 us]
+        square  [calls 245, inclusive 4.3 us, exclusive 4.3 us]
+        cube  [calls 245, inclusive 18.2 us, exclusive 18.2 us]
+    f2  [calls 43, inclusive 35.2 us, exclusive 21.5 us]
+        square  [calls 215, inclusive 4.7 us, exclusive 4.7 us]
+        cube  [calls 430, inclusive 9.0 us, exclusive 9.0 us]

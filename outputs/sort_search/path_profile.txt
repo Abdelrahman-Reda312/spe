@@ -1,0 +1,38 @@
+PATH PROFILE (times in microseconds)
+
+  id      calls      inclusive      exclusive  path
+   0          1          179.5          137.7  main
+   1          2           39.4           39.4  main calls read_list
+   2          1            1.5            0.8  main calls bubble_sort
+   3         31            0.7            0.7  main calls bubble_sort calls swap_items
+   4          5            0.9            0.5  main calls binary_search
+   5         19            0.4            0.4  main calls binary_search calls compare
+
+CALLER -> CALLEE
+
+caller               callee                    calls
+(system)             main                          1
+main                 read_list                     2
+main                 bubble_sort                   1
+bubble_sort          swap_items                   31
+main                 binary_search                 5
+binary_search        compare                      19
+
+FUNCTION TOTALS (times in microseconds)
+
+function                  calls      inclusive      exclusive
+main                          1          179.5          137.7
+read_list                     2           39.4           39.4
+bubble_sort                   1            1.5            0.8
+swap_items                   31            0.7            0.7
+binary_search                 5            0.9            0.5
+compare                      19            0.4            0.4
+
+CALLING CONTEXT TREE
+
+main  [calls 1, inclusive 179.5 us, exclusive 137.7 us]
+    read_list  [calls 2, inclusive 39.4 us, exclusive 39.4 us]
+    bubble_sort  [calls 1, inclusive 1.5 us, exclusive 0.8 us]
+        swap_items  [calls 31, inclusive 0.7 us, exclusive 0.7 us]
+    binary_search  [calls 5, inclusive 0.9 us, exclusive 0.5 us]
+        compare  [calls 19, inclusive 0.4 us, exclusive 0.4 us]

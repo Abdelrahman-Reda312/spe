@@ -1,0 +1,6 @@
+sorted: 4 11 35 43 45 45 46 54 57 62 73 84
+search 46: position 6
+search 60: position -1
+search 62: position 9
+search 95: position -1
+search 11: position 1

@@ -1,0 +1,41 @@
+
+[instructor_example]
+PASS  main: got 1, expected 1
+PASS  main calls square: got 148, expected 148
+PASS  main calls cube: got 99, expected 99
+PASS  main calls f1: got 49, expected 49
+PASS  main calls f1 calls square: got 245, expected 245
+PASS  main calls f1 calls cube: got 245, expected 245
+PASS  main calls f2: got 43, expected 43
+PASS  main calls f2 calls square: got 215, expected 215
+PASS  main calls f2 calls cube: got 430, expected 430
+PASS  number of different paths: got 9, expected 9
+PASS  event log: ordering, nesting and caller errors: got 0, expected 0
+PASS  event log: starts equal the sum of path counts: got 1475, expected 1475
+
+[statistics]
+PASS  main: got 1, expected 1
+PASS  main calls read_numbers: got 1, expected 1
+PASS  main calls mean: got 1, expected 1
+PASS  main calls mean calls sum: got 1, expected 1
+PASS  main calls std_dev: got 1, expected 1
+PASS  main calls std_dev calls variance: got 1, expected 1
+PASS  main calls std_dev calls variance calls mean: got 1, expected 1
+PASS  main calls std_dev calls variance calls mean calls sum: got 1, expected 1
+PASS  main calls std_dev calls variance calls square: got 40, expected 40
+PASS  number of different paths: got 9, expected 9
+PASS  event log: ordering, nesting and caller errors: got 0, expected 0
+PASS  event log: starts equal the sum of path counts: got 48, expected 48
+
+[sort_search]
+PASS  main: got 1, expected 1
+PASS  main calls read_list: got 2, expected 2
+PASS  main calls bubble_sort: got 1, expected 1
+PASS  main calls bubble_sort calls swap_items: got 31, expected 31
+PASS  main calls binary_search: got 5, expected 5
+PASS  main calls binary_search calls compare: got 19, expected 19
+PASS  number of different paths: got 6, expected 6
+PASS  event log: ordering, nesting and caller errors: got 0, expected 0
+PASS  event log: starts equal the sum of path counts: got 59, expected 59
+
+All checks passed.

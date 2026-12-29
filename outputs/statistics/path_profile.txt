@@ -1,0 +1,47 @@
+PATH PROFILE (times in microseconds)
+
+  id      calls      inclusive      exclusive  path
+   0          1          154.2           16.4  main
+   1          1          135.5          135.5  main calls read_numbers
+   2          1            0.2            0.1  main calls mean
+   3          1            0.1            0.1  main calls mean calls sum
+   4          1            2.1            0.1  main calls std_dev
+   5          1            2.0            1.0  main calls std_dev calls variance
+   6          1            0.2            0.2  main calls std_dev calls variance calls mean
+   7          1            0.0            0.0  main calls std_dev calls variance calls mean calls sum
+   8         40            0.8            0.8  main calls std_dev calls variance calls square
+
+CALLER -> CALLEE
+
+caller               callee                    calls
+(system)             main                          1
+main                 read_numbers                  1
+main                 mean                          1
+mean                 sum                           2
+main                 std_dev                       1
+std_dev              variance                      1
+variance             mean                          1
+variance             square                       40
+
+FUNCTION TOTALS (times in microseconds)
+
+function                  calls      inclusive      exclusive
+main                          1          154.2           16.4
+read_numbers                  1          135.5          135.5
+mean                          2            0.4            0.3
+sum                           2            0.1            0.1
+std_dev                       1            2.1            0.1
+variance                      1            2.0            1.0
+square                       40            0.8            0.8
+
+CALLING CONTEXT TREE
+
+main  [calls 1, inclusive 154.2 us, exclusive 16.4 us]
+    read_numbers  [calls 1, inclusive 135.5 us, exclusive 135.5 us]
+    mean  [calls 1, inclusive 0.2 us, exclusive 0.1 us]
+        sum  [calls 1, inclusive 0.1 us, exclusive 0.1 us]
+    std_dev  [calls 1, inclusive 2.1 us, exclusive 0.1 us]
+        variance  [calls 1, inclusive 2.0 us, exclusive 1.0 us]
+            mean  [calls 1, inclusive 0.2 us, exclusive 0.2 us]
+                sum  [calls 1, inclusive 0.0 us, exclusive 0.0 us]
+            square  [calls 40, inclusive 0.8 us, exclusive 0.8 us]
