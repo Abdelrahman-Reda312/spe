@@ -21,7 +21,7 @@ $sheet = [ordered]@{
     'main calls square' = 148; 'main calls f1 calls square' = 245; 'main calls f2 calls square' = 215
     'main calls cube' = 99; 'main calls f1 calls cube' = 245; 'main calls f2 calls cube' = 430
 }
-$compare = '<table class="n"><tr><th>Path</th><th>Course sheet</th><th>Our profiler</th></tr>'
+$compare = '<table class="n"><tr><th>Path</th><th>Course sheet</th><th>My profiler</th></tr>'
 foreach ($p in $sheet.Keys) { $compare += "<tr><td>$p</td><td>$($sheet[$p])</td><td>$($counts[$p])</td></tr>" }
 $compare += '</table>'
 

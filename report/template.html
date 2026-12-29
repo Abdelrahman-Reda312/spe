@@ -21,7 +21,7 @@ svg { display: block; margin: 0 auto 4pt; }
 <div class="meta">{{AUTHORS}}<br>Code and scripts: {{REPO}}</div>
 
 <h2>1. Goal</h2>
-<p>The task was to measure the performance of a C/C++ program made of functions that call each other. We wrote instrumentation code that is added inside those functions. When the program ends, it saves two text files:</p>
+<p>The task was to measure the performance of a C/C++ program made of functions that call each other. I wrote instrumentation code that is added inside those functions. When the program ends, it saves two text files:</p>
 <ul>
 <li><b>Path profile</b> (<code>path_profile.txt</code>): how often each chain of calls ran, such as <code>main calls f1 calls square</code>, and how long it took.</li>
 <li><b>Event log</b> (<code>event_log.txt</code>): every function start and end in order, with its time and which function called it.</li>
@@ -39,7 +39,7 @@ svg { display: block; margin: 0 auto 4pt; }
 <p>C has no destructors, so a C function uses <code>PROF_ENTER();</code> at the top and <code>PROF_EXIT();</code> before each <code>return</code>. If a <code>PROF_EXIT</code> is forgotten, the profiler prints a warning naming the function.</p>
 
 <h3>Counting paths</h3>
-<p>The course example counts paths by hand: each function adds a fixed number to a variable <code>r</code>, which then selects a counter. Those numbers must be chosen again whenever the program changes. We build a <b>calling context tree</b> while the program runs instead. Each node is one distinct path, and a pointer marks the function that is running now.</p>
+<p>The course example counts paths by hand: each function adds a fixed number to a variable <code>r</code>, which then selects a counter. Those numbers must be chosen again whenever the program changes. I build a <b>calling context tree</b> while the program runs instead. Each node is one distinct path, and a pointer marks the function that is running now.</p>
 <ol>
 <li>On start, move to the child node with this function's name, creating it the first time. Add one to its count and read the clock.</li>
 <li>On end, read the clock, add the elapsed time to the node, and move back to its parent.</li>
@@ -88,8 +88,8 @@ svg { display: block; margin: 0 auto 4pt; }
 <h2>4. Checking the results</h2>
 <p>The script <code>check_results.ps1</code> compares the profiler's counts with numbers obtained another way. For this example, those are the counts in the course sheet:</p>
 {{COMPARE}}
-<p>The sheet's caller/callee table also lists <code>main</code> &rarr; <code>f1</code> as 245 and <code>main</code> &rarr; <code>f2</code> as 215 and 430. Those are the numbers of calls made <i>through</i> <code>f1</code> and <code>f2</code>. The functions themselves are called 49 and 43 times, which is what our table reports.</p>
-<p>We also tested two plain C programs:</p>
+<p>The sheet's caller/callee table also lists <code>main</code> &rarr; <code>f1</code> as 245 and <code>main</code> &rarr; <code>f2</code> as 215 and 430. Those are the numbers of calls made <i>through</i> <code>f1</code> and <code>f2</code>. The functions themselves are called 49 and 43 times, which is what my table reports.</p>
+<p>I also tested two plain C programs:</p>
 <ul>
 <li><b>statistics.c</b> computes a mean and standard deviation. <code>mean</code> is reached both from <code>main</code> and from <code>variance</code>, and the profile keeps the two apart.</li>
 <li><b>sort_search.c</b> runs a bubble sort and binary searches. The script works out the expected number of swaps and comparisons from the input file.</li>
@@ -97,7 +97,7 @@ svg { display: block; margin: 0 auto 4pt; }
 <p>For all three programs, the script also replays the event log to confirm that every start has a matching end and the correct caller. Result: {{CHECKS}}.</p>
 
 <h2>5. Performance evaluation</h2>
-<p>Instrumentation slows a program down, so we measured by how much. One function is called many times with a fixed amount of work, in three builds: no profiler, path profile only, and path profile with event log. Each value is the median of 11 runs. Writing the files at the end is not included.</p>
+<p>Instrumentation slows a program down, so I measured by how much. One function is called many times with a fixed amount of work, in three builds: no profiler, path profile only, and path profile with event log. Each value is the median of 11 runs. Writing the files at the end is not included.</p>
 {{BENCH}}
 <p class="cap">Average time per call in nanoseconds. Work is the number of loop iterations in each call. Measured on {{MACHINE}}, Visual Studio C++ compiler with /O2.</p>
 <ul>
